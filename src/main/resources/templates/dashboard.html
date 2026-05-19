@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>UPI Offline Mesh — Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased">
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <header class="mb-8 rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl shadow-black/20 backdrop-blur">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+                <p class="text-sm uppercase tracking-[0.3em] text-slate-500">Demo dashboard</p>
+                <h1 class="mt-3 text-3xl font-semibold text-white sm:text-4xl">📡 UPI Offline Mesh</h1>
+                <p class="mt-3 max-w-2xl text-slate-300 sm:text-lg">
+                    Simulate encrypted UPI packets traveling through a mesh of devices until a bridge node finds internet and uploads them safely.
+                </p>
+            </div>
+            <div class="rounded-3xl bg-slate-950/80 p-4 text-slate-300 ring-1 ring-slate-700">
+                <p class="text-sm text-slate-400">Running on</p>
+                <p class="mt-1 text-lg font-semibold text-white">http://localhost:8080</p>
+            </div>
+        </div>
+    </header>
+
+    <section class="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+        <article class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-lg shadow-black/20">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-emerald-400">Live controls</p>
+                    <h2 class="mt-3 text-2xl font-semibold text-white">Step through the mesh</h2>
+                </div>
+                <div class="rounded-2xl bg-slate-800 px-4 py-2 text-sm text-slate-300 ring-1 ring-slate-700">
+                    Auto-refresh every 3s
+                </div>
+            </div>
+
+            <div class="mt-6 space-y-6">
+                <div class="rounded-3xl border border-slate-800 bg-slate-950/80 p-5 shadow-inner shadow-slate-950/30">
+                    <div class="flex items-center gap-3 text-slate-200">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-600 text-white">1</div>
+                        <div>
+                            <h3 class="text-base font-semibold">Compose payment</h3>
+                            <p class="text-sm text-slate-400">Simulate a sender phone building and injecting an encrypted packet.</p>
+                        </div>
+                    </div>
+                    <div class="mt-5 grid gap-3 sm:grid-cols-[minmax(160px,1fr)_minmax(160px,1fr)_minmax(120px,1fr)]">
+                        <label class="space-y-2 text-sm text-slate-300">
+                            Sender VPA
+                            <select id="senderVpa" class="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-500">
+                                <option>alice@demo</option>
+                                <option>bob@demo</option>
+                                <option>carol@demo</option>
+                            </select>
+                        </label>
+                        <label class="space-y-2 text-sm text-slate-300">
+                            Receiver VPA
+                            <select id="receiverVpa" class="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-500">
+                                <option>bob@demo</option>
+                                <option>carol@demo</option>
+                                <option>alice@demo</option>
+                                <option>dave@demo</option>
+                            </select>
+                        </label>
+                        <label class="space-y-2 text-sm text-slate-300">
+                            Amount
+                            <input id="amount" type="number" value="500" class="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-500" />
+                        </label>
+                        <label class="space-y-2 text-sm text-slate-300">
+                            PIN
+                            <input id="pin" type="text" value="1234" maxlength="4" class="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-500" />
+                        </label>
+                        <div class="flex items-end">
+                            <button onclick="sendPacket()" class="w-full rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-400">📤 Inject into Mesh</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid gap-6 sm:grid-cols-2">
+                    <div class="rounded-3xl border border-slate-800 bg-slate-950/80 p-5 shadow-inner shadow-slate-950/30">
+                        <div class="flex items-center gap-3 text-slate-200">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-600 text-white">2</div>
+                            <div>
+                                <h3 class="text-base font-semibold">Run gossip</h3>
+                                <p class="text-sm text-slate-400">Move packets across the simulated mesh network.</p>
+                            </div>
+                        </div>
+                        <button onclick="gossip()" class="mt-6 w-full rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:bg-slate-700">🔄 Run Gossip Round</button>
+                    </div>
+                    <div class="rounded-3xl border border-slate-800 bg-slate-950/80 p-5 shadow-inner shadow-slate-950/30">
+                        <div class="flex items-center gap-3 text-slate-200">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-600 text-white">3</div>
+                            <div>
+                                <h3 class="text-base font-semibold">Upload from bridges</h3>
+                                <p class="text-sm text-slate-400">When a node gets 4G, it sends packets to the backend.</p>
+                            </div>
+                        </div>
+                        <button onclick="flushBridges()" class="mt-6 w-full rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:bg-slate-700">📡 Bridges Upload to Backend</button>
+                    </div>
+                </div>
+
+                <div class="rounded-3xl border border-slate-800 bg-slate-950/80 p-5 shadow-inner shadow-slate-950/30">
+                    <div class="flex items-center gap-3 text-slate-200">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-600 text-white">!</div>
+                        <div>
+                            <h3 class="text-base font-semibold">Reset mesh</h3>
+                            <p class="text-sm text-slate-400">Clear packets and the idempotency cache.</p>
+                        </div>
+                    </div>
+                    <button onclick="resetMesh()" class="mt-6 w-full rounded-2xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-500">🗑 Reset Mesh + Cache</button>
+                </div>
+            </div>
+        </article>
+
+        <aside class="space-y-6">
+            <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-lg shadow-black/20">
+                <h2 class="text-xl font-semibold text-white">📱 Mesh Devices</h2>
+                <div id="devices" class="mt-5 space-y-4"></div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-lg shadow-black/20">
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-semibold text-white">🏦 Account Balances</h2>
+                        <p id="cacheInfo" class="mt-2 text-sm text-slate-400"></p>
+                    </div>
+                </div>
+                <div class="mt-5 overflow-hidden rounded-3xl border border-slate-800 bg-slate-950">
+                    <table class="min-w-full divide-y divide-slate-700 text-left text-sm text-slate-200">
+                        <thead class="bg-slate-900 text-xs uppercase tracking-[0.16em] text-slate-400">
+                        <tr>
+                            <th class="px-4 py-3">VPA</th>
+                            <th class="px-4 py-3">Holder</th>
+                            <th class="px-4 py-3">Balance</th>
+                        </tr>
+                        </thead>
+                        <tbody id="accounts-table" class="divide-y divide-slate-800 bg-slate-950"></tbody>
+                    </table>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    <section class="mt-6 grid gap-6">
+        <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-lg shadow-black/20">
+            <div class="flex items-center justify-between gap-4">
+                <h2 class="text-xl font-semibold text-white">📜 Transaction Ledger</h2>
+                <span class="rounded-full bg-slate-800 px-3 py-1 text-sm text-slate-300">Latest 20</span>
+            </div>
+            <div class="mt-5 overflow-hidden rounded-3xl border border-slate-800 bg-slate-950">
+                <table class="min-w-full text-left text-sm text-slate-200">
+                    <thead class="bg-slate-900 text-xs uppercase tracking-[0.16em] text-slate-400">
+                    <tr>
+                        <th class="px-4 py-3">ID</th>
+                        <th class="px-4 py-3">From</th>
+                        <th class="px-4 py-3">To</th>
+                        <th class="px-4 py-3">Amount</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3">Bridge</th>
+                        <th class="px-4 py-3">Hops</th>
+                        <th class="px-4 py-3">Settled</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tx-table" class="divide-y divide-slate-800 bg-slate-950"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-lg shadow-black/20">
+            <h2 class="text-xl font-semibold text-white">🪵 Activity Log</h2>
+            <div id="log" class="mt-5 min-h-[220px] rounded-3xl bg-slate-950/90 p-4 font-mono text-sm leading-6 text-emerald-300 ring-1 ring-slate-800"></div>
+        </div>
+    </section>
+</div>
+
+<script>
+function log(msg) {
+    const el = document.getElementById('log');
+    el.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg + '\n' + el.textContent;
+}
+
+async function refresh() {
+    const m = await fetch('/api/mesh/state').then(r => r.json());
+    const devicesDiv = document.getElementById('devices');
+    devicesDiv.innerHTML = m.devices.map(d => `
+        <div class="rounded-3xl border border-slate-800 bg-slate-950/90 p-4 shadow-inner shadow-slate-950/10">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p class="font-semibold text-slate-100">${d.deviceId}</p>
+                    <p class="text-sm text-slate-400">holding ${d.packetCount} packet(s)</p>
+                </div>
+                <span class="inline-flex items-center gap-2 rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-200">
+                    ${d.hasInternet ? '🌐 4G' : '🚫 OFFLINE'}
+                </span>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">${d.packetIds.map(id => `<span class="rounded-full bg-slate-900 px-3 py-1 text-xs text-slate-300">${id}</span>`).join('')}</div>
+        </div>
+    `).join('');
+    document.getElementById('cacheInfo').textContent = `Idempotency cache size: ${m.idempotencyCacheSize}`;
+
+    const accs = await fetch('/api/accounts').then(r => r.json());
+    document.querySelector('#accounts-table').innerHTML = accs.map(a => `
+        <tr class="hover:bg-slate-900/70">
+            <td class="px-4 py-3">${a.vpa}</td>
+            <td class="px-4 py-3">${a.holderName}</td>
+            <td class="px-4 py-3 font-semibold text-emerald-400">₹${parseFloat(a.balance).toFixed(2)}</td>
+        </tr>
+    `).join('');
+
+    const txs = await fetch('/api/transactions').then(r => r.json());
+    document.querySelector('#tx-table').innerHTML = txs.map(t => `
+        <tr class="hover:bg-slate-900/70">
+            <td class="px-4 py-3">${t.id}</td>
+            <td class="px-4 py-3">${t.senderVpa}</td>
+            <td class="px-4 py-3">${t.receiverVpa}</td>
+            <td class="px-4 py-3 font-semibold text-emerald-400">₹${parseFloat(t.amount).toFixed(2)}</td>
+            <td class="px-4 py-3 text-sm font-semibold ${t.status === 'SETTLED' ? 'text-emerald-400' : t.status === 'REJECTED' ? 'text-rose-400' : 'text-amber-300'}">${t.status}</td>
+            <td class="px-4 py-3">${t.bridgeNodeId}</td>
+            <td class="px-4 py-3">${t.hopCount}</td>
+            <td class="px-4 py-3 text-slate-400">${new Date(t.settledAt).toLocaleTimeString()}</td>
+        </tr>
+    `).join('');
+}
+
+async function sendPacket() {
+    const body = {
+        senderVpa: document.getElementById('senderVpa').value,
+        receiverVpa: document.getElementById('receiverVpa').value,
+        amount: parseFloat(document.getElementById('amount').value),
+        pin: document.getElementById('pin').value,
+        ttl: 5,
+        startDevice: 'phone-alice'
+    };
+    const r = await fetch('/api/demo/send', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+    }).then(r => r.json());
+    log(`📤 Packet ${r.packetId.substring(0,8)} encrypted & injected at ${r.injectedAt} (TTL ${r.ttl})`);
+    log(`   ciphertext (truncated): ${r.ciphertextPreview}`);
+    refresh();
+}
+
+async function gossip() {
+    const r = await fetch('/api/mesh/gossip', {method: 'POST'}).then(r => r.json());
+    log(`🔄 Gossip: ${r.transfers} transfer(s) — ${JSON.stringify(r.deviceCounts)}`);
+    refresh();
+}
+
+async function flushBridges() {
+    const r = await fetch('/api/mesh/flush', {method: 'POST'}).then(r => r.json());
+    log(`📡 ${r.uploadsAttempted} bridge upload(s):`);
+    r.results.forEach(res => {
+        log(`   ${res.bridgeNode} packet ${res.packetId} → ${res.outcome}` + (res.reason ? ` (${res.reason})` : ''));
+    });
+    refresh();
+}
+
+async function resetMesh() {
+    await fetch('/api/mesh/reset', {method: 'POST'});
+    log('🗑 mesh + idempotency cache cleared');
+    refresh();
+}
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
